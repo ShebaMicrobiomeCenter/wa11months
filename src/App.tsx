@@ -47,6 +47,21 @@ import { motion, AnimatePresence } from "motion/react";
 import * as XLSX from "xlsx";
 
 // ==========================================
+// Safe Umami Tracking Helper Function
+// ==========================================
+const trackUmamiEvent = (eventName: string, metadata?: Record<string, any>) => {
+  try {
+    if (typeof window !== "undefined" && (window as any).umami && typeof (window as any).umami.track === "function") {
+      (window as any).umami.track(eventName, metadata);
+    } else {
+      console.log(`[Umami Mock Track]: ${eventName}`, metadata);
+    }
+  } catch (error) {
+    console.error("Failed to track Umami event:", error);
+  }
+};
+
+// ==========================================
 // 1. OBJECT INTERFACES & TYPES DEFINITION
 // ==========================================
 
@@ -745,6 +760,7 @@ export default function App() {
   };
 
   const handleLoadSample = () => {
+    trackUmamiEvent("טעינת נתוני דוגמה", { targetMonth: targetFollowUpMonth });
     const baseRefDate = new Date(referenceDate);
     const samples = getSampleParticipants(baseRefDate);
     
@@ -835,6 +851,7 @@ export default function App() {
   };
 
   const copyToClipboard = (text: string, pId: string) => {
+    trackUmamiEvent("העתקת תוכן הודעה", { targetMonth: targetFollowUpMonth });
     navigator.clipboard.writeText(text).then(() => {
       setCopySuccessId(pId);
       setTimeout(() => setCopySuccessId(null), 2550);
@@ -976,6 +993,7 @@ export default function App() {
       alert("אין נתונים לייצוא כרגע.");
       return;
     }
+    trackUmamiEvent("ייצוא אקסל מעודכן", { targetMonth: targetFollowUpMonth });
     try {
       const worksheet = XLSX.utils.aoa_to_sheet(rawRows);
       const workbook = XLSX.utils.book_new();
@@ -1050,6 +1068,7 @@ export default function App() {
   const filteredParticipants = activeList;
 
   const selectNextCandidate = () => {
+    trackUmamiEvent("מעבר למשתתף הבא", { targetMonth: targetFollowUpMonth });
     const currentIndex = filteredParticipants.findIndex(p => p.id === selectedParticipantId);
     if (currentIndex !== -1 && currentIndex < filteredParticipants.length - 1) {
       setSelectedParticipantId(filteredParticipants[currentIndex + 1].id);
@@ -1059,6 +1078,7 @@ export default function App() {
   };
 
   const selectPrevCandidate = () => {
+    trackUmamiEvent("מעבר למשתתף הקודם", { targetMonth: targetFollowUpMonth });
     const currentIndex = filteredParticipants.findIndex(p => p.id === selectedParticipantId);
     if (currentIndex > 0) {
       setSelectedParticipantId(filteredParticipants[currentIndex - 1].id);
@@ -1089,6 +1109,7 @@ export default function App() {
   const totalSent = participants.filter(p => !!sentRecords[p.id]).length;
 
   const markAsSent = (id: string) => {
+    trackUmamiEvent("שליחת הודעה", { targetMonth: targetFollowUpMonth });
     setSentRecords(prev => ({
       ...prev,
       [id]: true
