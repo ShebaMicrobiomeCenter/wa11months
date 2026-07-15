@@ -1067,6 +1067,19 @@ export default function App() {
   const activeList = getTabParticipants();
   const filteredParticipants = activeList;
 
+  // Synchronize selectedParticipantId with filteredParticipants list
+  useEffect(() => {
+    if (filteredParticipants.length > 0) {
+      if (!selectedParticipantId || !filteredParticipants.some(p => p.id === selectedParticipantId)) {
+        setSelectedParticipantId(filteredParticipants[0].id);
+      }
+    } else {
+      if (selectedParticipantId !== null) {
+        setSelectedParticipantId(null);
+      }
+    }
+  }, [filteredParticipants, selectedParticipantId]);
+
   const selectNextCandidate = () => {
     trackUmamiEvent("מעבר למשתתף הבא", { targetMonth: targetFollowUpMonth });
     const currentIndex = filteredParticipants.findIndex(p => p.id === selectedParticipantId);
